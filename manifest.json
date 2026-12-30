@@ -1,0 +1,25 @@
+{
+"manifest_version": 3,
+"name": "EasyRead - 中学生レベルの英語リーダー",
+"version": "1.0.0",
+"description": "青空文庫やWeb記事を中学生レベルの英語に変換し、タップ辞書と読み上げで学べるサイドパネル拡張機能です。",
+"permissions": [
+"sidePanel",
+"contextMenus",
+"storage",
+"activeTab"
+],
+"host_permissions": [
+"https://generativelanguage.googleapis.com/",
+"https://r.jina.ai/"
+],
+"background": {
+"service_worker": "background.js"
+},
+"action": {
+"default_title": "EasyReadをサイドパネルで開く"
+},
+"side_panel": {
+"default_path": "easy_read.html"
+}
+}

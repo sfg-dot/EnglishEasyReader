@@ -1,0 +1,25 @@
+/* ... existing code ... */ .toast.success { background: var(--brand-600); } .toast.warning { background: #d97706; } .toast.error { background: var(--red-600); }
+/* ========================================= Smartphone / Small Screen Optimization ========================================= */ body { padding-bottom: env(safe-area-inset-bottom, 0px); -webkit-tap-highlight-color: transparent; }
+.app-header { padding-top: env(safe-area-inset-top, 0px); }
+@media (max-width: 640px) { .header-inner { padding: 10px 12px; }
+.app-main { padding: 12px; }
+.card { padding: 14px 12px; border-radius: 14px; }
+/* タップしやすい大きめボタン */ .btn { min-height: 44px; padding: 10px 14px; font-size: 14px; border-radius: 12px; }
+.btn-sm { min-height: 36px; padding: 7px 11px; font-size: 12px; }
+.btn-icon { min-width: 42px; min-height: 42px; padding: 8px; font-size: 16px; }
+.nav-btn { min-height: 38px; padding: 8px 12px; font-size: 13px; }
+.mode-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+.mode-tab { min-height: 38px; font-size: 12px; padding: 6px 4px; }
+/* iPhoneでの入力時自動ズームを防ぐ16px指定 */ .input, .textarea, .select { font-size: 16px; padding: 10px 12px; border-radius: 12px; }
+.select { width: 100%; }
+/* リーダー操作バーをスマホで押しやすく */ .reader-toolbar { top: calc(56px + env(safe-area-inset-top, 0px)); padding: 10px; gap: 10px; }
+.reader-toolbar .row { width: 100%; justify-content: space-between; }
+#play-all-btn { flex: 1; }
+.speed-wrap input[type="range"] { width: 100px; height: 28px; }
+/* 英文と単語チップをタップしやすいサイズに */ .en-wrap { font-size: 17px; line-height: 1.9; gap: 3px; }
+.word-chip { padding: 3px 5px; border-radius: 8px; }
+.ja-translation { font-size: 14px; }
+/* ポップオーバー辞書をスマホ幅いっぱいに近づけて見やすく */ .word-popover { width: calc(100vw - 24px); left: 12px !important; padding: 16px; }
+.vocab-grid { grid-template-columns: 1fr; }
+.toast-container { left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+.toast { text-align: center; padding: 12px 14px; font-size: 13px; } }

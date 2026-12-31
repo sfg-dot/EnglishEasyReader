@@ -3,23 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>EasyRead | 中学生レベルの英語リーダー</title>
-  <meta name="theme-color" content="#2d8a80" />
+  <title>EnglishEasyReader | 中学生レベルの英語リーダー</title>
+  <meta name="theme-color" content="#1f6f68" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="EasyRead" />
+  <meta name="apple-mobile-web-app-title" content="EnglishEasyReader" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%232d8a80'/%3E%3Ctext x='50%25' y='54%25' font-size='96' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%233aa89d'/%3E%3Cstop offset='100%25' stop-color='%23164e4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='url(%23g)'/%3E%3Crect x='14' y='14' width='164' height='164' rx='32' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='2'/%3E%3Cpath d='M96 62c-16-10-34-12-48-8v68c14-4 32-2 48 8 16-10 34-12 48-8V54c-14-4-32-2-48 8z' fill='none' stroke='%23ffffff' stroke-width='8' stroke-linejoin='round'/%3E%3Cpath d='M96 62v68' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M62 78h20M62 94h18M110 78h20M112 94h18' stroke='%23b8f2ea' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='144' cy='50' r='8' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="easy_read.css" />
 </head>
 <body>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-icon">📖</div>
+        <div class="brand-icon" style="padding: 0; overflow: hidden;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3aa89d" />
+                <stop offset="100%" stop-color="#164e4a" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="14" fill="url(#brandGrad)" />
+            <path d="M32 21c-5-3-11-4-16-3v23c5-1 11 0 16 3 5-3 11-4 16-3V18c-5-1-11 0-16 3z" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round" />
+            <path d="M32 21v23" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="48" cy="17" r="2.8" fill="#fbbf24" />
+          </svg>
+        </div>
         <div>
-          <h1>EasyRead</h1>
+          <h1>EnglishEasyReader</h1>
           <p>中学生英語リーダー</p>
         </div>
       </div>

@@ -7,6 +7,17 @@ const VOCAB_STORAGE_KEY = "easyread_vocab_v1";
 const DICT_CACHE_KEY = "easyread_dict_cache_v1";
 const API_KEY_STORAGE_KEY = "easyread_gemini_api_key_v1";
 
+// ★ ここに Firebase コンソールでコピーした firebaseConfig を貼り付けてください
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA-sKG_cL0X5pqegITvskzT_uox0YAZbms",
+  authDomain: "englisheasyreader.firebaseapp.com",
+  projectId: "englisheasyreader",
+  storageBucket: "englisheasyreader.firebasestorage.app",
+  messagingSenderId: "512738267336",
+  appId: "1:512738267336:web:1df244e6b54fc13cae95fd"
+};
+const APP_ID = "english-easy-reader";
+
 const SAMPLES = {
   melos: `メロスは激怒した。必ず、かの邪智暴虐の王を除かなければならぬと決意した。メロスには政治がわからぬ。メロスは、村の牧人である。笛を吹き、羊と遊んで暮して来た。けれども邪悪に対しては、人一倍に敏感であった。`,
   restaurant: `二人の若い紳士が、すっかりイギリスの兵隊のかたちをして、ぴかぴかする鉄砲をかついで、白熊のような犬を二疋つれて、だいぶ山奥の、木の葉のかさかさしたとこを、こんなことを云いながら、あるいておりました。「ぜんたい、ここらの山は怪しからんね。鳥も獣も一疋も居やがらん。」`,
@@ -29,6 +40,12 @@ let englishVoices = [];
 let isPlayingAll = false;
 let playQueueIndex = 0;
 
+// Firebase state
+let fbAuth = null;
+let fbDb = null;
+let currentUser = null;
+let unsubscribeVocab = null;
+
 // =========================================
 // Initialization & Event Binding
 // =========================================
@@ -38,6 +55,12 @@ document.addEventListener("DOMContentLoaded", () => {
   initVoices();
   bindEvents();
   checkPendingSelectionFromContextMenu();
+
+  if (window.firebaseModules) {
+    initFirebase();
+  } else {
+    window.addEventListener("firebase-ready", initFirebase, { once: true });
+  }
 
   // Default sample
   const sourceEl = document.getElementById("source-text");
@@ -106,6 +129,10 @@ function bindEvents() {
 
   // Clear vocab
   document.getElementById("clear-vocab-btn").addEventListener("click", clearAllVocab);
+
+  // Firebase Auth buttons
+  document.getElementById("auth-login-btn").addEventListener("click", loginWithGoogle);
+  document.getElementById("auth-logout-btn").addEventListener("click", logoutFromGoogle);
 
   // Close popover outside click / Esc / resize
   document.addEventListener("click", (e) => {
@@ -185,6 +212,129 @@ function saveVocabStorage() {
 
 function saveDictCache() {
   localStorage.setItem(DICT_CACHE_KEY, JSON.stringify(dictCache));
+}
+
+// =========================================
+// Firebase Cloud Sync (Google Auth + Firestore)
+// =========================================
+function isFirebaseConfigured() {
+  return FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
+}
+
+function initFirebase() {
+  if (!window.firebaseModules || !isFirebaseConfigured()) {
+    return;
+  }
+  try {
+    const { initializeApp, getAuth, getFirestore, onAuthStateChanged } = window.firebaseModules;
+    const app = initializeApp(FIREBASE_CONFIG);
+    fbAuth = getAuth(app);
+    fbDb = getFirestore(app);
+
+    onAuthStateChanged(fbAuth, (user) => {
+      currentUser = user || null;
+      updateAuthUI();
+      if (currentUser) {
+        subscribeVocabFromCloud(currentUser.uid);
+      } else {
+        if (unsubscribeVocab) {
+          unsubscribeVocab();
+          unsubscribeVocab = null;
+        }
+      }
+    });
+  } catch (err) {
+    console.error("Firebase init error:", err);
+    showToast("クラウド同期の初期化に失敗しました", "error");
+  }
+}
+
+function updateAuthUI() {
+  const statusEl = document.getElementById("sync-status-text");
+  const loginBtn = document.getElementById("auth-login-btn");
+  const logoutBtn = document.getElementById("auth-logout-btn");
+  if (!statusEl || !loginBtn || !logoutBtn) return;
+
+  if (currentUser) {
+    statusEl.textContent = `☁ 同期中: ${currentUser.email || "Googleアカウント"}`;
+    loginBtn.classList.add("hidden");
+    logoutBtn.classList.remove("hidden");
+  } else {
+    statusEl.textContent = "☁ 同期: 未ログイン（ローカル保存）";
+    loginBtn.classList.remove("hidden");
+    logoutBtn.classList.add("hidden");
+  }
+}
+
+async function loginWithGoogle() {
+  if (!isFirebaseConfigured()) {
+    showToast("easy_read.js に FIREBASE_CONFIG を設定してください", "warning");
+    return;
+  }
+  if (!fbAuth || !window.firebaseModules) return;
+  try {
+    const { GoogleAuthProvider, signInWithPopup } = window.firebaseModules;
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(fbAuth, provider);
+    showToast("Googleでログインしました！単語帳を同期します", "success");
+  } catch (err) {
+    console.error("Login error:", err);
+    showToast("ログインに失敗しました", "error");
+  }
+}
+
+async function logoutFromGoogle() {
+  if (!fbAuth || !window.firebaseModules) return;
+  try {
+    await window.firebaseModules.signOut(fbAuth);
+    showToast("ログアウトしました", "info");
+  } catch (err) {
+    console.error("Logout error:", err);
+  }
+}
+
+function subscribeVocabFromCloud(uid) {
+  if (!fbDb || !window.firebaseModules) return;
+  if (unsubscribeVocab) unsubscribeVocab();
+
+  const { collection, onSnapshot } = window.firebaseModules;
+  const colRef = collection(fbDb, "artifacts", APP_ID, "users", uid, "vocab");
+  unsubscribeVocab = onSnapshot(
+    colRef,
+    (snapshot) => {
+      const items = [];
+      snapshot.forEach((docSnap) => {
+        items.push(docSnap.data());
+      });
+      items.sort((a, b) => (b.savedAt || "").localeCompare(a.savedAt || ""));
+      vocabList = items;
+      saveVocabStorage();
+      if (!document.getElementById("view-vocab").classList.contains("hidden")) {
+        renderVocabList();
+      }
+      updateSaveButtonState();
+    },
+    (error) => {
+      console.error("Firestore subscribe error:", error);
+      showToast("クラウド同期の読み込みエラー", "error");
+    }
+  );
+}
+
+async function saveWordToCloud(item) {
+  if (!currentUser || !fbDb || !window.firebaseModules) return;
+  const { doc, setDoc } = window.firebaseModules;
+  const docId = item.word.toLowerCase();
+  const ref = doc(fbDb, "artifacts", APP_ID, "users", currentUser.uid, "vocab", docId);
+  await setDoc(ref, item);
+}
+
+async function deleteWordFromCloud(word) {
+  if (!currentUser || !fbDb || !window.firebaseModules) return;
+  const { doc, deleteDoc } = window.firebaseModules;
+  const docId = word.toLowerCase();
+  const ref = doc(fbDb, "artifacts", APP_ID, "users", currentUser.uid, "vocab", docId);
+  await deleteDoc(ref);
 }
 
 // =========================================
@@ -616,16 +766,19 @@ function toggleSaveCurrentWord() {
   const idx = vocabList.findIndex((v) => v.word.toLowerCase() === lower);
   if (idx >= 0) {
     vocabList.splice(idx, 1);
+    deleteWordFromCloud(selectedWordInfo.word).catch((e) => console.error(e));
     showToast(`「${selectedWordInfo.word}」を外しました`, "info");
   } else {
-    vocabList.unshift({
+    const newItem = {
       word: selectedWordInfo.word,
       pos: selectedWordInfo.pos,
       pron: selectedWordInfo.pron,
       meaning: selectedWordInfo.meaning,
       nuance: selectedWordInfo.nuance,
       savedAt: new Date().toISOString()
-    });
+    };
+    vocabList.unshift(newItem);
+    saveWordToCloud(newItem).catch((e) => console.error(e));
     showToast(`「${selectedWordInfo.word}」を保存しました！`, "success");
   }
   saveVocabStorage();
@@ -682,7 +835,11 @@ function renderVocabList() {
     delBtn.className = "btn btn-danger btn-icon";
     delBtn.textContent = "✕";
     delBtn.addEventListener("click", () => {
+      const removed = vocabList[index];
       vocabList.splice(index, 1);
+      if (removed?.word) {
+        deleteWordFromCloud(removed.word).catch((e) => console.error(e));
+      }
       saveVocabStorage();
       renderVocabList();
     });
@@ -704,9 +861,11 @@ function renderVocabList() {
 }
 
 function clearAllVocab() {
+  const words = vocabList.map((v) => v.word);
   vocabList = [];
   saveVocabStorage();
   renderVocabList();
+  words.forEach((w) => deleteWordFromCloud(w).catch((e) => console.error(e)));
   showToast("単語帳を空にしました", "info");
 }
 

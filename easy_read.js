@@ -9,7 +9,7 @@ const API_KEY_STORAGE_KEY = "easyread_gemini_api_key_v1";
 
 // ★ ここに Firebase コンソールでコピーした firebaseConfig を貼り付けてください
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyA-sKG_cL0X5pqegITvskzT_uox0YAZbms",
+  apiKey: "AIzaSyBBNdtnYOjQTTeAzZjHX153XYMs_MQzcjo",
   authDomain: "englisheasyreader.firebaseapp.com",
   projectId: "englisheasyreader",
   storageBucket: "englisheasyreader.firebasestorage.app",
